@@ -1,0 +1,70 @@
+name: Validate Infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "k8s/**"
+      - ".github/scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "infra/**"
+      - "k8s/**"
+      - ".github/scripts/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.4
+
+      - name: Validate modules and environments without AWS
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in infra/terraform/modules/*/; do
+            echo "Validating $module"
+            terraform -chdir="$module" init -backend=false -input=false
+            terraform -chdir="$module" validate
+          done
+
+          for environment in infra/terraform/environments/*/; do
+            echo "Validating $environment"
+            terraform -chdir="$environment" init -backend=false -input=false
+            terraform -chdir="$environment" validate
+          done
+
+  kubernetes:
+    name: Validate Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.34.0
+
+      - name: Build Kustomize overlays
+        shell: bash
+        run: |
+          set -euo pipefail
+          for overlay in k8s/overlays/*/; do
+            echo "Validating $overlay"
+            kubectl kustomize "$overlay" > /dev/null
+          done
