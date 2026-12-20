@@ -1,15 +1,16 @@
 # POSTECH-INFRA-API
 
-Repositório da infraestrutura e do deploy Kubernetes da API POSTECH. O código Django continua em
+Repositório da infraestrutura AWS da API POSTECH. O código Django e o deploy Kubernetes continuam em
 [`gordgabriel/POSTECH`](https://github.com/gordgabriel/POSTECH); PostgreSQL/RDS e seu Terraform continuam em
-[`Bondezan/POSTECH-DB`](https://github.com/Bondezan/POSTECH-DB).
+[`Bondezan/POSTECH-DB`](https://github.com/Bondezan/POSTECH-DB). Este repositório fornece VPC, EKS,
+nodes e os manifestos Kubernetes consumidos pela pipeline da aplicação.
 
 ## O que está aqui
 
 - Terraform para módulos, ambientes locais e VPC/EKS em `infra/terraform/`.
 - Manifestos Kubernetes, overlays Kustomize e Applications Argo CD em `k8s/`.
 - Pipeline de validação sem acesso à AWS em `.github/workflows/validate-infra.yml`.
-- Workflow de provisionamento/deploy AWS em `.github/workflows/terraform-aws.yml`.
+- Workflow de provisionamento AWS em `.github/workflows/terraform-aws.yml`.
 
 Detalhes de operação local e AWS, custos e comandos Terraform estão em [`infra/README.md`](infra/README.md).
 
@@ -31,21 +32,17 @@ Crie também o GitHub Environment `aws-lab`; configure reviewers obrigatórios s
 de operações AWS. Não coloque credenciais no repositório, em arquivos `.tfvars` versionados ou nos
 inputs dos workflows. As credenciais temporárias do AWS Academy precisam ser atualizadas quando expirarem.
 
-Para fazer o CI da API iniciar o deploy neste repositório, crie no **repositório POSTECH** o secret
-`INFRA_REPO_TOKEN`: use um fine-grained token com acesso ao repositório `Bondezan/POSTECH-INFRA-API`
-e permissão **Contents: read and write**. O workflow da API publica a imagem no GHCR e envia um evento
-`api-image-published` com o SHA da imagem. O token serve apenas para disparar esse evento; as credenciais
-AWS ficam neste repositório.
-
 O pacote `ghcr.io/gordgabriel/postech` precisa estar público para que o EKS possa baixar as imagens.
-O workflow também verifica a disponibilidade da imagem antes de aplicar os manifestos.
+No repositório `POSTECH`, configure `INFRA_REPO_TOKEN` com acesso de leitura ao
+`Bondezan/POSTECH-INFRA-API`. O pipeline da aplicação usa os manifestos deste repositório e executa
+o deploy diretamente no EKS.
 
 ## Fluxo AWS
 
-1. Em **Actions → Terraform AWS (EKS and API)**, execute `provision` para criar VPC e EKS.
+1. Em **Actions → Terraform AWS (EKS)**, execute `provision` para criar VPC e EKS.
 2. No repositório `POSTECH-DB`, crie/aplique o RDS com o workflow próprio de PostgreSQL.
-3. Um push validado na `main` do repositório da API publica uma imagem e dispara o deploy neste repositório.
-   Alternativamente, execute `deploy` manualmente neste workflow.
+3. Faça um push validado na `main` do repositório `POSTECH`. A pipeline publica a imagem e executa o
+   deploy da API no EKS.
 
 O deploy atualiza o Secret Kubernetes a partir do secret master do RDS no Secrets Manager, aplica o
 overlay AWS e verifica a saúde da API. O workflow AWS aplica os manifestos diretamente com `kubectl`;
