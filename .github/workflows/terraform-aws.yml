@@ -59,7 +59,7 @@ jobs:
           test -n "$AWS_SECRET_ACCESS_KEY"
           test -n "$AWS_SESSION_TOKEN"
           test -n "$EKS_ADMIN_CIDR_JSON"
-          jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and test("^([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$") and . != "0.0.0.0/0")' \
+          jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and test("^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$") and . != "0.0.0.0/0")' \
             <<< "$EKS_ADMIN_CIDR_JSON" > /dev/null
           echo "AWS_REGION=$AWS_REGION" >> "$GITHUB_ENV"
           echo "EXPECTED_AWS_ACCOUNT_ID=$EXPECTED_AWS_ACCOUNT_ID" >> "$GITHUB_ENV"
