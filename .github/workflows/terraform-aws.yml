@@ -64,7 +64,8 @@ jobs:
           echo "AWS_REGION=$AWS_REGION" >> "$GITHUB_ENV"
           echo "EXPECTED_AWS_ACCOUNT_ID=$EXPECTED_AWS_ACCOUNT_ID" >> "$GITHUB_ENV"
           echo "TF_VAR_aws_region=$AWS_REGION" >> "$GITHUB_ENV"
-          echo "TF_VAR_cluster_endpoint_public_access_cidrs=$EKS_ADMIN_CIDR_JSON" >> "$GITHUB_ENV"
+          tf_var_cidrs="$(jq -c . <<< "$EKS_ADMIN_CIDR_JSON")"
+          printf 'TF_VAR_cluster_endpoint_public_access_cidrs=%s\n' "$tf_var_cidrs" >> "$GITHUB_ENV"
           echo "TF_STATE_KEY=postech/aws-k8s/terraform.tfstate" >> "$GITHUB_ENV"
 
       - name: Check out repository
@@ -156,18 +157,23 @@ jobs:
         env:
           AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
+          EKS_ADMIN_CIDR_JSON: ${{ secrets.EKS_ADMIN_CIDR_JSON }}
         run: |
           set -euo pipefail
           test -n "$AWS_ACCOUNT_ID"
           test -n "$AWS_REGION"
+          test -n "$EKS_ADMIN_CIDR_JSON"
+          jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and test("^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$") and . != "0.0.0.0/0")' \
+            <<< "$EKS_ADMIN_CIDR_JSON" > /dev/null
           actual_account_id="$(aws sts get-caller-identity --query Account --output text)"
           if [ "$actual_account_id" != "$AWS_ACCOUNT_ID" ]; then
             echo "::error::The active AWS credentials do not match AWS_ACCOUNT_ID."
             exit 1
           fi
+          tf_var_cidrs="$(jq -c . <<< "$EKS_ADMIN_CIDR_JSON")"
           echo "TF_STATE_BUCKET=postech-tfstate-${AWS_ACCOUNT_ID}-${AWS_REGION}" >> "$GITHUB_ENV"
           echo "TF_VAR_aws_region=$AWS_REGION" >> "$GITHUB_ENV"
-          echo "TF_VAR_cluster_endpoint_public_access_cidrs=${{ secrets.EKS_ADMIN_CIDR_JSON }}" >> "$GITHUB_ENV"
+          printf 'TF_VAR_cluster_endpoint_public_access_cidrs=%s\n' "$tf_var_cidrs" >> "$GITHUB_ENV"
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v3
