@@ -159,7 +159,7 @@ Como o reset do AWS Academy apaga também IAM, S3 e state, não há uma role OID
    | `POSTECH_DEMO_PASSWORD` | Senha aleatória forte, com pelo menos 24 caracteres, para as contas descartáveis de demonstração |
 
    O workflow aceita esses valores como secrets; não é necessário cadastrá-los em Variables. `AWS_ACCOUNT_ID` é uma proteção contra executar com as credenciais da conta errada. Ao mudar de conta, atualize-o junto com os três secrets de credenciais. O CIDR restringe o endpoint público do EKS; use somente IPs confiáveis, nunca `0.0.0.0/0`.
-   Cadastre `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_ACCOUNT_ID` e `AWS_REGION` também como secrets dos repositórios `POSTECH-DB` e `POSTECH`. No `POSTECH`, cadastre `INFRA_REPO_TOKEN` com acesso de leitura ao `Bondezan/POSTECH-INFRA-API`. Cadastre também `EKS_ADMIN_CIDR_JSON` e `POSTECH_DEMO_PASSWORD` no repositório da aplicação.
+   Cadastre `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_ACCOUNT_ID` e `AWS_REGION` também como secrets dos repositórios `POSTECH-DB` e `POSTECH`. No `POSTECH`, cadastre `INFRA_REPO_TOKEN` com acesso de leitura ao `Bondezan/POSTECH-INFRA-API` se este repositório for privado. Cadastre também `EKS_ADMIN_CIDR_JSON` e `POSTECH_DEMO_PASSWORD` no repositório da aplicação.
 4. Em **Settings → Environments**, crie `aws-lab` em `POSTECH-INFRA-API` e `POSTECH-DB` e configure reviewers obrigatórios.
 5. Publique a imagem do container em **GitHub → Packages → `postech` → Package settings → Change visibility → Public**. O cluster precisa baixar a imagem anonimamente; o workflow verifica isso antes de aplicar os manifestos.
 6. Para criar um ambiente após o reset diário, execute manualmente e nessa ordem:

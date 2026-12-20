@@ -33,9 +33,9 @@ de operações AWS. Não coloque credenciais no repositório, em arquivos `.tfva
 inputs dos workflows. As credenciais temporárias do AWS Academy precisam ser atualizadas quando expirarem.
 
 O pacote `ghcr.io/gordgabriel/postech` precisa estar público para que o EKS possa baixar as imagens.
-No repositório `POSTECH`, configure `INFRA_REPO_TOKEN` com acesso de leitura ao
-`Bondezan/POSTECH-INFRA-API`. O pipeline da aplicação usa os manifestos deste repositório e executa
-o deploy diretamente no EKS.
+Se este repositório for privado, configure no `POSTECH` o secret `INFRA_REPO_TOKEN` com acesso de leitura
+ao `Bondezan/POSTECH-INFRA-API`. Se for público, o pipeline da aplicação usa o `GITHUB_TOKEN` padrão
+para baixar os manifestos. O pipeline lê os manifestos deste repositório e executa o deploy diretamente no EKS.
 
 ## Fluxo AWS
 
